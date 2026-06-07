@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Internship Study Tracker</title>
+  <style>
+    :root {
+      --bg: #101413;
+      --panel: #171d1b;
+      --panel-2: #202725;
+      --ink: #eef4f0;
+      --muted: #98a8a1;
+      --line: #2d3834;
+      --accent: #52c7a6;
+      --accent-2: #f07d67;
+      --accent-3: #e9bf55;
+      --soft: #1f342f;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(82,199,166,0.14), transparent 340px),
+        linear-gradient(180deg, rgba(82,199,166,0.08), transparent 360px),
+        var(--bg);
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .shell {
+      width: min(1380px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 42px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 18px;
+      padding: 16px 0 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--ink);
+      min-height: 38px;
+      padding: 0 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    aside, main {
+      background: rgba(23,29,27,0.9);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    aside {
+      position: sticky;
+      top: 16px;
+      padding: 14px;
+    }
+
+    .meter {
+      margin-bottom: 14px;
+      padding: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .meter strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 7px;
+    }
+
+    .bar {
+      height: 9px;
+      background: #27312e;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), #62a88e);
+      transition: width 180ms ease;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .week-btn {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      padding: 9px 10px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .week-btn:hover, .week-btn.active {
+      background: var(--soft);
+      border-color: #c9ddd5;
+    }
+
+    .week-btn span:first-child {
+      overflow-wrap: anywhere;
+    }
+
+    .pill {
+      min-width: 44px;
+      text-align: center;
+      color: var(--accent);
+      background: var(--panel);
+      border: 1px solid #cddfd8;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    main { overflow: hidden; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 170px 150px;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(23,29,27,0.82);
+    }
+
+    .field {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--ink);
+      padding: 8px 10px;
+    }
+
+    .week-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+      padding: 18px 18px 10px;
+    }
+
+    .week-head h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .goal {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 0 18px 16px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 10px;
+      min-height: 72px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 3px;
+    }
+
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .resources {
+      border-top: 1px solid var(--line);
+      padding: 16px 18px 18px;
+      background: rgba(16,20,19,0.22);
+    }
+
+    .resources h3 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .resource-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 11px;
+      min-height: 96px;
+    }
+
+    .resource-card b {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--accent);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .resource-card ul {
+      margin: 0;
+      padding-left: 17px;
+      color: var(--ink);
+      line-height: 1.42;
+      font-size: 14px;
+    }
+
+    .resource-card li + li { margin-top: 5px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1080px;
+      background: var(--panel);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #202725;
+      z-index: 1;
+      color: #b7c7c0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    td:first-child, th:first-child { width: 42px; text-align: center; }
+    td:nth-child(2), th:nth-child(2) { width: 96px; }
+    td:nth-child(3), th:nth-child(3) { width: 150px; }
+    td:nth-child(4), th:nth-child(4) { width: 315px; }
+    td:nth-child(5), th:nth-child(5) { width: 134px; }
+    td:nth-child(6), th:nth-child(6) { width: 82px; }
+    td:nth-child(7), th:nth-child(7) { width: 250px; }
+
+    .task-title {
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .topic {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .small-input, .status-select, .remark {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      padding: 7px 8px;
+      min-height: 34px;
+    }
+
+    .small-input { text-align: center; }
+
+    .remark {
+      min-height: 56px;
+      resize: vertical;
+    }
+
+    .status-select[data-state="Doing"] { border-color: var(--accent-3); background: #332b17; }
+    .status-select[data-state="Blocked"] { border-color: var(--accent-2); background: #351f1b; }
+    .status-select[data-state="Done"] { border-color: var(--accent); background: var(--soft); }
+
+    .row-done .task-title {
+      color: #52615b;
+      text-decoration: line-through;
+      text-decoration-thickness: 1px;
+    }
+
+    .add-panel {
+      display: grid;
+      grid-template-columns: 120px 1fr 180px auto;
+      gap: 9px;
+      padding: 14px;
+      background: #151a18;
+      border-top: 1px solid var(--line);
+    }
+
+    .empty {
+      padding: 38px 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      header, .layout, .week-head, .toolbar, .add-panel {
+        grid-template-columns: 1fr;
+      }
+
+      aside { position: static; }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .resource-grid { grid-template-columns: repeat(2, 1fr); }
+      .actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100vw - 18px, 1380px); padding-top: 12px; }
+      .cards { grid-template-columns: 1fr; }
+      .resource-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>AI Internship Study Tracker</h1>
+        <p class="subtitle">Tick daily study tasks, log hours, add remarks, and keep your 8-week Python, ML, and GenAI plan moving.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="exportCsv">Export CSV</button>
+        <button class="btn" id="exportJson">Backup JSON</button>
+        <button class="btn" id="importJson">Import JSON</button>
+        <button class="btn" id="resetAll">Reset</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="meter">
+          <strong id="overallPct">0%</strong>
+          <span>Overall completion</span>
+          <div class="bar"><span id="overallBar"></span></div>
+        </div>
+        <nav class="nav" id="weekNav"></nav>
+      </aside>
+
+      <main>
+        <section class="toolbar">
+          <input class="field" id="search" placeholder="Search tasks, topics, or remarks">
+          <select class="field" id="dayFilter">
+            <option value="All">All days</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+          </select>
+          <select class="field" id="statusFilter">
+            <option value="All">All statuses</option>
+            <option>Not started</option>
+            <option>Doing</option>
+            <option>Done</option>
+            <option>Blocked</option>
+          </select>
+        </section>
+
+        <section class="week-head">
+          <div>
+            <h2 id="weekTitle"></h2>
+            <p class="goal" id="weekGoal"></p>
+          </div>
+          <button class="btn primary" id="showToday">Show Today</button>
+        </section>
+
+        <section class="cards">
+          <div class="stat"><b id="weekPct">0%</b><span>This week complete</span></div>
+          <div class="stat"><b id="weekDone">0/0</b><span>Tasks done</span></div>
+          <div class="stat"><b id="weekHours">0</b><span>Logged hours</span></div>
+          <div class="stat"><b id="blockedCount">0</b><span>Blocked items</span></div>
+        </section>
+
+        <section class="resources">
+          <h3>Study sources for this week</h3>
+          <div class="resource-grid" id="resourceGrid"></div>
+        </section>
+
+        <section class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Done</th>
+                <th>Day</th>
+                <th>Focus</th>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Hours</th>
+                <th>Remarks / updates</th>
+              </tr>
+            </thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+          <div class="empty" id="emptyState" hidden>No tasks match these filters.</div>
+        </section>
+
+        <section class="add-panel">
+          <select class="field" id="newDay">
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+          </select>
+          <input class="field" id="newTask" placeholder="Add a custom task">
+          <input class="field" id="newFocus" placeholder="Focus area">
+          <button class="btn primary" id="addTask">Add</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <input type="file" id="jsonFile" accept="application/json" hidden>
+
+  <script>
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const plan = [
+      {
+        title: "Week 1: Python for AI + Git basics",
+        goal: "Be comfortable writing Python code for data and AI.",
+        resources: {
+          Courses: ["Coursera: Python for Everybody", "Kaggle micro-courses: Python, Pandas, Data Visualization"],
+          YouTube: ["Codebasics Python playlist", "Telusko Python Full Course", "Codebasics Pandas", "Krish Naik NumPy/Pandas"],
+          Docs: ["GitHub Docs: Hello World", "GitHub Docs: Git essentials"],
+          Practice: ["HackerRank Python problems", "LeetCode easy Python problems", "Create 1-2 GitHub repos and push code"]
+        },
+        tasks: [
+          ["Monday", "Python basics", "Variables, data types, operators, if/else, and loops"],
+          ["Tuesday", "Python functions", "Functions, default arguments, keyword arguments, and file reading/writing"],
+          ["Wednesday", "Data structures", "Lists, dictionaries, sets, tuples, and practice problems"],
+          ["Thursday", "Basic OOP", "Classes, objects, methods, and small examples"],
+          ["Friday", "Libraries", "NumPy arrays, Pandas DataFrames, filtering, grouping, and simple plots"],
+          ["Saturday", "Git/GitHub", "Create repositories, write a README, commit, and push code"],
+          ["Sunday", "Review", "20-30 easy Python problems, 1-2 pages of notes, and a small pushed project"]
+        ]
+      },
+      {
+        title: "Week 2: Data handling + EDA project",
+        goal: "Load, clean, and analyze datasets; understand ML at a high level.",
+        resources: {
+          Courses: ["Kaggle micro-courses: Python", "Kaggle micro-courses: Pandas", "Kaggle micro-courses: Intro to Machine Learning"],
+          YouTube: ["Codebasics EDA playlist", "Krish Naik Pandas for Data Science"],
+          Docs: ["Pandas documentation quick tutorials"],
+          Project: ["Kaggle dataset: sales, movies, COVID, or housing", "Push notebook and README to GitHub"]
+        },
+        tasks: [
+          ["Monday", "Data cleaning", "Missing values, duplicates, and basic transformations"],
+          ["Tuesday", "EDA basics", "Mean, median, standard deviation, correlations, and dataset questions"],
+          ["Wednesday", "Visualization", "Histograms, scatter plots, boxplots, and clean chart labels"],
+          ["Thursday", "ML concepts", "Supervised vs unsupervised, regression vs classification, train/validation/test"],
+          ["Friday", "Mini project", "Choose a Kaggle dataset and build the load-clean-EDA workflow"],
+          ["Saturday", "Project polish", "Answer 3-5 questions with plots and push notebook plus README"],
+          ["Sunday", "Review", "Redo a small EDA from scratch and list Pandas operations to revisit"]
+        ]
+      },
+      {
+        title: "Week 3: Core supervised ML",
+        goal: "Build your first real ML model and understand evaluation.",
+        resources: {
+          Courses: ["Kaggle: Intro to Machine Learning"],
+          YouTube: ["Codebasics Machine Learning for Beginners", "Krish Naik ML playlists"],
+          Docs: ["scikit-learn tutorials", "scikit-learn metrics documentation"],
+          Project: ["Spam detection", "Loan approval", "Churn prediction", "House price or sales prediction"]
+        },
+        tasks: [
+          ["Monday", "Linear regression", "Train, predict, and evaluate with MSE, RMSE, and MAE"],
+          ["Tuesday", "Logistic regression", "Classification workflow with accuracy, precision, recall, and F1"],
+          ["Wednesday", "k-NN + splits", "k-nearest neighbors, train_test_split, and validation thinking"],
+          ["Thursday", "Pipelines", "Basic scikit-learn preprocessing and model pipeline"],
+          ["Friday", "Project 1", "Start spam, loan, churn, house price, or sales prediction project"],
+          ["Saturday", "Evaluation", "Evaluate model, explain metrics, and write README with results"],
+          ["Sunday", "Review", "Implement simple linear/logistic regression idea from scratch and revise metrics"]
+        ]
+      },
+      {
+        title: "Week 4: Trees, ensembles + model selection",
+        goal: "Learn stronger ML algorithms and complete an end-to-end ML project.",
+        resources: {
+          Courses: ["Kaggle: Intermediate Machine Learning"],
+          YouTube: ["Codebasics Decision Trees", "Codebasics Random Forest", "Codebasics XGBoost"],
+          Docs: ["scikit-learn trees", "scikit-learn random forests", "scikit-learn model_selection"],
+          Project: ["Customer churn", "Credit default risk", "Marketing response", "Short Markdown/PDF project report"]
+        },
+        tasks: [
+          ["Monday", "Decision trees", "Train a tree model and inspect overfitting behavior"],
+          ["Tuesday", "Random forests", "Compare random forest performance against baseline models"],
+          ["Wednesday", "XGBoost/LightGBM idea", "Understand boosting at a high level and try one implementation"],
+          ["Thursday", "Model selection", "Cross-validation and GridSearchCV or RandomizedSearchCV"],
+          ["Friday", "Feature engineering", "One-hot encoding, scaling, and clean preprocessing"],
+          ["Saturday", "Project 2", "Compare 2-3 models on churn, credit risk, or marketing response"],
+          ["Sunday", "Review", "Review projects and write 10 likely ML interview questions"]
+        ]
+      },
+      {
+        title: "Week 5: Deep learning intro",
+        goal: "Understand basic neural networks and build a small DL project.",
+        resources: {
+          Courses: ["TensorFlow/Keras tutorials", "PyTorch 60-minute blitz"],
+          YouTube: ["3Blue1Brown Neural Networks series", "freeCodeCamp Deep Learning with Keras", "freeCodeCamp PyTorch for Beginners"],
+          Docs: ["TensorFlow/Keras documentation", "PyTorch beginner documentation"],
+          Project: ["MNIST image classification", "Simple tabular neural network", "Training curves and error analysis"]
+        },
+        tasks: [
+          ["Monday", "Neural network intuition", "Neurons, layers, activations, and forward propagation"],
+          ["Tuesday", "Training concepts", "Loss functions, gradient descent, learning rate, and backprop intuition"],
+          ["Wednesday", "Framework setup", "Choose Keras/TensorFlow or PyTorch and run starter tutorial"],
+          ["Thursday", "Tiny DL project", "Start MNIST image classification or a simple tabular neural network"],
+          ["Friday", "Training curves", "Track accuracy/loss and adjust basic settings"],
+          ["Saturday", "Error analysis", "Inspect mistakes and document results"],
+          ["Sunday", "Review", "Explain backpropagation and activations in your own words"]
+        ]
+      },
+      {
+        title: "Week 6: GenAI, LLMs + prompting",
+        goal: "Start building practical LLM apps and understand core limitations.",
+        resources: {
+          Courses: ["DeepLearning.AI Prompt Engineering", "DeepLearning.AI Introduction to LLMs", "Hugging Face course", "IBM SkillsBuild AI Fundamentals", "OpenAI Academy"],
+          YouTube: ["Codebasics GenAI / LLM playlists", "Krish Naik LLM/GenAI videos", "RAG tutorial videos", "LLM agent tutorial videos"],
+          Docs: ["Hugging Face tutorials", "OpenAI API docs"],
+          Project: ["College FAQ bot", "Resume helper", "Domain-specific chatbot"]
+        },
+        tasks: [
+          ["Monday", "LLM basics", "Transformers at high level, context windows, hallucination, and bias"],
+          ["Tuesday", "Prompting", "System/user prompts, few-shot examples, roles, and structured outputs"],
+          ["Wednesday", "LLM APIs", "Use Python with an LLM API or Hugging Face model"],
+          ["Thursday", "Chatbot project", "Build a college FAQ, resume helper, or domain-specific chatbot"],
+          ["Friday", "Conversation flow", "Improve prompt design and handle simple user flows"],
+          ["Saturday", "README/demo", "Push chatbot code and explain prompt design plus limitations"],
+          ["Sunday", "Review", "Review project, clean code, and note what to improve"]
+        ]
+      },
+      {
+        title: "Week 7: RAG + simple agents",
+        goal: "Build GenAI projects that show retrieval and tool use.",
+        resources: {
+          Courses: ["Hugging Face course sections on NLP/LLMs", "DeepLearning.AI short GenAI courses"],
+          YouTube: ["RAG tutorial videos", "LLM agent tutorial videos", "Krish Naik RAG/agent videos"],
+          Docs: ["OpenAI API docs for embeddings/chat", "Hugging Face tutorials"],
+          Project: ["RAG over your notes/PDFs/blog posts", "Agent with calculator", "Agent with mock search", "Agent with simple API"]
+        },
+        tasks: [
+          ["Monday", "RAG concept", "Understand load, chunk, retrieve, and generate pipeline"],
+          ["Tuesday", "Document loading", "Use your notes, PDFs, or blog posts as source data"],
+          ["Wednesday", "Retriever", "Store chunks and retrieve relevant content for questions"],
+          ["Thursday", "RAG project", "Feed retrieved chunks to the LLM and generate grounded answers"],
+          ["Friday", "Simple agent", "Build an LLM loop that calls calculator, mock search, or a simple API"],
+          ["Saturday", "Polish projects", "Clean code, write READMEs, and add optional demo gif/video"],
+          ["Sunday", "Review", "Check that each GenAI project explains problem, approach, and result"]
+        ]
+      },
+      {
+        title: "Week 8: Portfolio + applications",
+        goal: "Prepare GitHub, resume, LinkedIn, applications, and interview revision.",
+        resources: {
+          Portfolio: ["GitHub pinned repos", "Project READMEs: problem, approach, results, how to run"],
+          Resume: ["One-page resume", "Highlight Python, ML, GenAI, LLMs, Pandas, scikit-learn, Keras/PyTorch"],
+          Applications: ["LinkedIn Jobs", "Internshala", "Company websites", "Local startups in Pune"],
+          Revision: ["ML fundamentals", "DL basics", "LLM/GenAI basics", "Easy/medium DSA", "2-3 project stories"]
+        },
+        tasks: [
+          ["Monday", "GitHub portfolio", "Pin best 3-4 projects with clear READMEs and run instructions"],
+          ["Tuesday", "Resume", "Create a one-page resume highlighting Python, ML, GenAI, LLMs, and projects"],
+          ["Wednesday", "LinkedIn", "Update headline, about section, skills, projects, and certificates"],
+          ["Thursday", "Applications", "Apply to AI intern, ML intern, GenAI intern, and LLM intern roles"],
+          ["Friday", "Tailoring", "Tailor applications differently for GenAI roles and ML roles"],
+          ["Saturday", "Revision", "Revise ML fundamentals, DL basics, LLM concepts, and easy/medium DSA"],
+          ["Sunday", "Final review", "Review journey, prepare 2-3 project stories, and plan next steps"]
+        ]
+      }
+    ];
+
+    const storageKey = "ai-study-tracker-v1";
+    let activeWeek = 0;
+    let rows = [];
+
+    function baseRows() {
+      return plan.flatMap((week, weekIndex) => week.tasks.map((task, taskIndex) => ({
+        id: `w${weekIndex + 1}-${taskIndex + 1}`,
+        week: weekIndex,
+        day: task[0],
+        focus: task[1],
+        task: task[2],
+        status: "Not started",
+        done: false,
+        hours: "",
+        remarks: ""
+      })));
+    }
+
+    function load() {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      const defaults = baseRows();
+      if (!saved || !Array.isArray(saved.rows)) {
+        rows = defaults;
+        return;
+      }
+      const map = new Map(saved.rows.map(row => [row.id, row]));
+      rows = defaults.map(row => ({ ...row, ...(map.get(row.id) || {}) }));
+      saved.rows.filter(row => row.custom).forEach(row => rows.push(row));
+    }
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify({ rows, updatedAt: new Date().toISOString() }));
+    }
+
+    function pct(done, total) {
+      return total ? Math.round((done / total) * 100) : 0;
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("weekNav");
+      nav.innerHTML = "";
+      plan.forEach((week, index) => {
+        const weekRows = rows.filter(row => row.week === index);
+        const done = weekRows.filter(row => row.done).length;
+        const button = document.createElement("button");
+        button.className = `week-btn${index === activeWeek ? " active" : ""}`;
+        button.innerHTML = `<span>${week.title.replace(": ", "<br>")}</span><span class="pill">${pct(done, weekRows.length)}%</span>`;
+        button.addEventListener("click", () => {
+          activeWeek = index;
+          render();
+        });
+        nav.appendChild(button);
+      });
+    }
+
+    function filteredRows() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const day = document.getElementById("dayFilter").value;
+      const status = document.getElementById("statusFilter").value;
+      return rows.filter(row => {
+        if (row.week !== activeWeek) return false;
+        if (day !== "All" && row.day !== day) return false;
+        if (status !== "All" && row.status !== status) return false;
+        if (!q) return true;
+        return [row.day, row.focus, row.task, row.status, row.remarks].join(" ").toLowerCase().includes(q);
+      });
+    }
+
+    function updateRow(id, patch) {
+      rows = rows.map(row => row.id === id ? { ...row, ...patch } : row);
+      save();
+      render();
+    }
+
+    function renderTable() {
+      const body = document.getElementById("taskBody");
+      const empty = document.getElementById("emptyState");
+      const visible = filteredRows();
+      body.innerHTML = "";
+      empty.hidden = visible.length !== 0;
+      visible.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.className = row.done ? "row-done" : "";
+        tr.innerHTML = `
+          <td><input type="checkbox" ${row.done ? "checked" : ""} aria-label="Mark task done"></td>
+          <td>${row.day}</td>
+          <td>${row.focus}</td>
+          <td><div class="task-title">${row.task}</div><div class="topic">${plan[row.week].title}</div></td>
+          <td>
+            <select class="status-select" data-state="${row.status}">
+              <option>Not started</option><option>Doing</option><option>Done</option><option>Blocked</option>
+            </select>
+          </td>
+          <td><input class="small-input" type="number" min="0" step="0.25" value="${row.hours}" aria-label="Study hours"></td>
+          <td><textarea class="remark" placeholder="What changed? What was hard? Next action?">${row.remarks || ""}</textarea></td>
+        `;
+        const checkbox = tr.querySelector("input[type='checkbox']");
+        const status = tr.querySelector("select");
+        const hours = tr.querySelector("input[type='number']");
+        const remarks = tr.querySelector("textarea");
+        status.value = row.status;
+        checkbox.addEventListener("change", () => updateRow(row.id, { done: checkbox.checked, status: checkbox.checked ? "Done" : row.status === "Done" ? "Not started" : row.status }));
+        status.addEventListener("change", () => updateRow(row.id, { status: status.value, done: status.value === "Done" ? true : row.done && status.value === "Done" }));
+        hours.addEventListener("change", () => updateRow(row.id, { hours: hours.value }));
+        remarks.addEventListener("change", () => updateRow(row.id, { remarks: remarks.value }));
+        body.appendChild(tr);
+      });
+    }
+
+    function renderStats() {
+      const allDone = rows.filter(row => row.done).length;
+      const overall = pct(allDone, rows.length);
+      document.getElementById("overallPct").textContent = `${overall}%`;
+      document.getElementById("overallBar").style.width = `${overall}%`;
+
+      const weekRows = rows.filter(row => row.week === activeWeek);
+      const done = weekRows.filter(row => row.done).length;
+      const hours = weekRows.reduce((sum, row) => sum + (Number(row.hours) || 0), 0);
+      const blocked = weekRows.filter(row => row.status === "Blocked").length;
+      document.getElementById("weekPct").textContent = `${pct(done, weekRows.length)}%`;
+      document.getElementById("weekDone").textContent = `${done}/${weekRows.length}`;
+      document.getElementById("weekHours").textContent = hours.toFixed(hours % 1 ? 2 : 0);
+      document.getElementById("blockedCount").textContent = blocked;
+    }
+
+    function renderResources() {
+      const grid = document.getElementById("resourceGrid");
+      const resources = plan[activeWeek].resources || {};
+      grid.innerHTML = "";
+      Object.entries(resources).forEach(([label, items]) => {
+        const card = document.createElement("article");
+        card.className = "resource-card";
+        card.innerHTML = `<b>${label}</b><ul>${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function render() {
+      document.getElementById("weekTitle").textContent = plan[activeWeek].title;
+      document.getElementById("weekGoal").textContent = plan[activeWeek].goal;
+      renderNav();
+      renderTable();
+      renderStats();
+      renderResources();
+    }
+
+    function download(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function csvEscape(value) {
+      return `"${String(value ?? "").replace(/"/g, '""')}"`;
+    }
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const header = ["Week", "Day", "Focus", "Task", "Status", "Done", "Hours", "Remarks"];
+      const lines = rows.map(row => [
+        plan[row.week].title, row.day, row.focus, row.task, row.status, row.done ? "Yes" : "No", row.hours, row.remarks
+      ].map(csvEscape).join(","));
+      download("ai-study-progress.csv", [header.map(csvEscape).join(","), ...lines].join("\n"), "text/csv");
+    });
+
+    document.getElementById("exportJson").addEventListener("click", () => {
+      download("ai-study-tracker-backup.json", JSON.stringify({ rows, exportedAt: new Date().toISOString() }, null, 2), "application/json");
+    });
+
+    document.getElementById("importJson").addEventListener("click", () => document.getElementById("jsonFile").click());
+    document.getElementById("jsonFile").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data.rows)) return alert("This backup file does not look valid.");
+      rows = data.rows;
+      save();
+      render();
+      event.target.value = "";
+    });
+
+    document.getElementById("resetAll").addEventListener("click", () => {
+      if (!confirm("Reset every tick, hour, and remark?")) return;
+      localStorage.removeItem(storageKey);
+      load();
+      render();
+    });
+
+    document.getElementById("addTask").addEventListener("click", () => {
+      const task = document.getElementById("newTask").value.trim();
+      const focus = document.getElementById("newFocus").value.trim() || "Custom";
+      const day = document.getElementById("newDay").value;
+      if (!task) return;
+      rows.push({
+        id: `custom-${Date.now()}`,
+        custom: true,
+        week: activeWeek,
+        day,
+        focus,
+        task,
+        status: "Not started",
+        done: false,
+        hours: "",
+        remarks: ""
+      });
+      document.getElementById("newTask").value = "";
+      document.getElementById("newFocus").value = "";
+      save();
+      render();
+    });
+
+    document.getElementById("showToday").addEventListener("click", () => {
+      const today = days[(new Date().getDay() + 6) % 7];
+      document.getElementById("dayFilter").value = today;
+      renderTable();
+    });
+
+    ["search", "dayFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderTable);
+      document.getElementById(id).addEventListener("change", renderTable);
+    });
+
+    load();
+    render();
+  </script>
+</body>
+</html>
